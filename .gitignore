@@ -1,0 +1,52 @@
+# ======================
+# Frontend
+# ======================
+
+frontend/node_modules/
+frontend/dist/
+
+# ======================
+# Backend
+# ======================
+
+backend/target/
+backend/.mvn/
+*.class
+*.jar
+*.war
+
+# ======================
+# IDE
+# ======================
+
+.idea/
+.vscode/
+*.iml
+
+# ======================
+# Environment Variables
+# ======================
+
+.env
+.env.*
+backend/src/main/resources/application-local.yml
+
+# ======================
+# Logs
+# ======================
+
+*.log
+logs/
+
+# ======================
+# OS Files
+# ======================
+
+.DS_Store
+Thumbs.db
+
+# ======================
+# Docker
+# ======================
+
+postgres-data/

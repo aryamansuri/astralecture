@@ -1,0 +1,53 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: astralecture-backend
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/astralecture}
+    username: ${SPRING_DATASOURCE_USERNAME:astralecture}
+    password: ${SPRING_DATASOURCE_PASSWORD:astralecture}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+
+  jpa:
+    hibernate:
+      ddl-auto: none          # Schema is managed by init.sql
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  jackson:
+    default-property-inclusion: non_null
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics
+  endpoint:
+    health:
+      show-details: always
+
+openai:
+  api-key: ${OPENAI_API_KEY}
+  base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
+  embedding-model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
+  chat-model: ${OPENAI_CHAT_MODEL:gpt-4o-mini}
+  max-tokens: 1024
+  temperature: 0.3
+
+rag:
+  top-k: ${RAG_TOP_K:5}
+  similarity-threshold: 0.0   # Minimum cosine similarity to include a chunk
+
+logging:
+  level:
+    com.astralecture: DEBUG
+    org.springframework.web.socket: INFO

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Astralecture — Astronomy AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-inner">
+        <div class="logo">
+          <span class="logo-mark">✦</span>
+          <span class="logo-text">ASTRALECTURE</span>
+        </div>
+        <div class="header-status">
+          <span class="status-dot" id="status-dot"></span>
+          <span class="status-label" id="status-label">Connecting…</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main layout -->
+    <main class="main">
+
+      <!-- Left panel — suggested questions -->
+      <aside class="sidebar">
+        <p class="sidebar-heading">ASK ABOUT</p>
+        <ul class="suggestions" id="suggestions">
+          <li><button class="suggestion-btn" data-query="How does Jupiter's magnetic field compare to Earth's?">Jupiter's magnetic field</button></li>
+          <li><button class="suggestion-btn" data-query="What causes the extreme temperatures on Venus?">Venus surface temperature</button></li>
+          <li><button class="suggestion-btn" data-query="What evidence exists for liquid water on Mars?">Water on Mars</button></li>
+          <li><button class="suggestion-btn" data-query="Why does Saturn have rings and what are they made of?">Saturn's ring system</button></li>
+          <li><button class="suggestion-btn" data-query="Could Europa harbour life under its icy crust?">Life on Europa</button></li>
+          <li><button class="suggestion-btn" data-query="Why does Uranus rotate on its side?">Uranus axial tilt</button></li>
+          <li><button class="suggestion-btn" data-query="How was Pluto reclassified and what did New Horizons reveal?">Pluto's reclassification</button></li>
+          <li><button class="suggestion-btn" data-query="How large is the solar system and where does it end?">Size of the solar system</button></li>
+        </ul>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="rag-info">
+          <p class="sidebar-heading">HOW THIS WORKS</p>
+          <p class="rag-detail">Answers are grounded in real NASA planetary data via a <strong>RAG pipeline</strong> — your question is embedded, matched against stored vectors in pgvector, and the most relevant chunks are injected as context before the LLM responds.</p>
+          <div class="stack-tags">
+            <span class="tag">pgvector</span>
+            <span class="tag">Spring Boot</span>
+            <span class="tag">WebSocket</span>
+            <span class="tag">NASA API</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right panel — chat -->
+      <section class="chat-panel">
+        <div class="messages" id="messages">
+          <div class="welcome-message">
+            <div class="welcome-icon">✦</div>
+            <h2 class="welcome-title">Ask anything about our solar system</h2>
+            <p class="welcome-sub">Responses are grounded in NASA planetary data, not hallucinated.</p>
+          </div>
+        </div>
+
+        <div class="input-area">
+          <div class="sources-row" id="sources-row" style="display:none">
+            <span class="sources-label">SOURCES:</span>
+            <div class="sources-list" id="sources-list"></div>
+          </div>
+          <div class="input-row">
+            <textarea
+              id="query-input"
+              class="query-input"
+              placeholder="e.g. What is the surface pressure on Venus?"
+              rows="1"
+            ></textarea>
+            <button class="send-btn" id="send-btn" disabled>
+              <span class="send-icon">⌑</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: astralecture-postgres
+    environment:
+      POSTGRES_DB: astralecture
+      POSTGRES_USER: ${POSTGRES_USER:-astralecture}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-astralecture}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init.sql:/docker-entrypoint-initdb.d/01-init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U astralecture"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  ingest:
+    build:
+      context: ./scripts
+      dockerfile: Dockerfile
+    container_name: astralecture-ingest
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_BASE_URL: http://host.docker.internal:11434/v1
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: astralecture
+      POSTGRES_USER: ${POSTGRES_USER:-astralecture}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-astralecture}
+      CHUNK_SIZE: ${CHUNK_SIZE:-512}
+      CHUNK_OVERLAP: ${CHUNK_OVERLAP:-64}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Runs once and exits — Spring Boot waits on it via depends_on
+    restart: "no"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: astralecture-backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/astralecture
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-astralecture}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-astralecture}
+      SPRING_AI_OPENAI_BASE_URL: http://host.docker.internal:11434/v1
+      OPENAI_BASE_URL: http://host.docker.internal:11434/v1
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+      OPENAI_CHAT_MODEL: ${CHAT_MODEL:-gpt-4o-mini}
+      RAG_TOP_K: ${TOP_K_CHUNKS:-5}
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ingest:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: astralecture-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
